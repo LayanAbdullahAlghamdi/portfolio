@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Works</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="name-box">
+      <h1>Layan Abdullah Alghamdi</h1>
+      <span>Information Technology Student</span>
+    </div>
+    <div class="nav-buttons">
+      <a href="index.html">CV</a>
+      <a href="schedule.html">Class Schedule</a>
+      <a href="contact.html">Contact</a>
+      <a href="labs.html">Labs</a>
+      <a href="myworks.html">My Works</a>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <img src="WhatsApp Image 2026-04-25 at 7.56.46 PM.jpeg" alt="Profile Image" class="profile-img">
+      <div class="contact-section">
+        <h3>My Works</h3>
+        <hr>
+        <div class="sidebar-links">
+          <p><a href="app1.html">App 1 – Task Manager</a></p>
+          <p><a href="app2.html">App 2 – Country Explorer</a></p>
+          <p><a href="labs.html">Labs Page</a></p>
+          <p><a href="index.html">Back to CV</a></p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="card-section">
+        <h2>My Works</h2>
+        <p style="font-size:14px; color:var(--muted); margin-bottom:20px;">
+          Applications developed for CPIT-405 Portfolio Assignments.
+        </p>
+
+        <div class="works-grid">
+
+          <!-- Assignment 2 - Task Manager -->
+          <div class="work-card">
+            <span class="work-tag">JavaScript</span>
+            <h3>Task Manager</h3>
+            <p>A browser-based to-do list that lets you add, complete, and delete tasks. Tasks are saved with <strong>localStorage</strong> so they persist between visits.</p>
+            <a href="app1.html" class="open-btn">Open App</a>
+          </div>
+
+          <!-- Assignment 2 - Country Explorer -->
+          <div class="work-card">
+            <span class="work-tag">JavaScript + API</span>
+            <h3>Country Explorer</h3>
+            <p>Search and explore countries using the REST Countries public API. Displays flag, capital, region, population, and languages for each result.</p>
+            <a href="app2.html" class="open-btn">Open App</a>
+          </div>
+
+          <!-- Assignment 3 - PHP Product Manager -->
+          <div class="work-card">
+            <span class="work-tag">PHP + SQLite</span>
+            <h3>Product Manager</h3>
+            <p>A full CRUD web application built with PHP and SQLite. Supports adding, editing, deleting, and viewing products with a JSON API endpoint.</p>
+            <a href="https://github.com/LayanAbdullahAlghamdi/cpit405-assignment3" target="_blank" class="open-btn">View on GitHub</a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    © 2026 Layan Abdullah Alghamdi
+  </footer>
+
+</body>
+</html>

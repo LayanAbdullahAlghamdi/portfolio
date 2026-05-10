@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 5 - NBA Player Stats Dashboard</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .lab5-page {
+      min-height: 100vh;
+      padding: 30px 0;
+    }
+
+    .container {
+      width: 85%;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .lab5-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .lab5-header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    #dark-mode-toggle {
+      padding: 10px 16px;
+      border: 1px solid #ccc;
+      background-color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #dark-mode-toggle:hover {
+      background-color: #f1f1f1;
+    }
+
+    .table-filters {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #search,
+    #team-filter {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    #search {
+      width: 240px;
+    }
+
+    #team-filter {
+      width: 220px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      cursor: pointer;
+      background-color: #f9f9f9;
+      transition: 0.2s;
+    }
+
+    th:hover {
+      background-color: #ececec;
+    }
+
+    tbody tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .highlight-row {
+      outline: 2px solid #999;
+    }
+
+    .dark-mode {
+      background-color: #333;
+      color: #f4f4f4;
+    }
+
+    .dark-mode .container {
+      background-color: #444;
+    }
+
+    .dark-mode table {
+      background-color: #444;
+      color: #f4f4f4;
+    }
+
+    .dark-mode th {
+      background-color: #555;
+    }
+
+    .dark-mode th:hover {
+      background-color: #666;
+    }
+
+    .dark-mode th,
+    .dark-mode td {
+      border-color: #666;
+    }
+
+    .dark-mode #search,
+    .dark-mode #team-filter,
+    .dark-mode #dark-mode-toggle {
+      background-color: #555;
+      color: white;
+      border: 1px solid #777;
+    }
+
+    .dark-mode tbody tr:hover {
+      background-color: #5a5a5a;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        width: 95%;
+        padding: 15px;
+      }
+
+      .lab5-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      #search,
+      #team-filter {
+        width: 100%;
+      }
+
+      .table-filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      table {
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lab5-page">
+    <div class="container">
+      <header class="lab5-header">
+        <h1>NBA Player Stats Dashboard</h1>
+        <button id="dark-mode-toggle">Toggle Dark Mode</button>
+      </header>
+
+      <div class="table-filters">
+        <input type="text" id="search" placeholder="Search players...">
+        <select id="team-filter">
+          <option value="all">All Teams</option>
+        </select>
+      </div>
+
+      <table id="player-stats">
+        <thead>
+          <tr>
+            <th data-key="name">Name</th>
+            <th data-key="team">Team</th>
+            <th data-key="points">Points</th>
+            <th data-key="rebounds">Rebounds</th>
+            <th data-key="assists">Assists</th>
+          </tr>
+        </thead>
+        <tbody id="player-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+      {
+        name: "Joel Embiid",
+        team: "Philadelphia 76ers (PHI)",
+        points: 33,
+        rebounds: 10.8,
+        assists: 5.7
+      },
+      {
+        name: "Jalen Brunson",
+        team: "New York Knicks (NYK)",
+        points: 32.4,
+        rebounds: 3.3,
+        assists: 7.5
+      },
+      {
+        name: "Shai Gilgeous-Alexander",
+        team: "Oklahoma City Thunder (OKC)",
+        points: 30.2,
+        rebounds: 7.2,
+        assists: 6.4
+      },
+      {
+        name: "Tyrese Maxey",
+        team: "Philadelphia 76ers (PHI)",
+        points: 29.8,
+        rebounds: 5.2,
+        assists: 6.8
+      },
+      {
+        name: "Donovan Mitchell",
+        team: "Cleveland Cavaliers (CAVS)",
+        points: 29.6,
+        rebounds: 5.4,
+        assists: 4.7
+      },
+      {
+        name: "Luka Dončić",
+        team: "Dallas Mavericks (DAL)",
+        points: 28.9,
+        rebounds: 9.5,
+        assists: 8.1
+      },
+      {
+        name: "Nikola Jokić",
+        team: "Denver Nuggets (DEN)",
+        points: 28.7,
+        rebounds: 13.4,
+        assists: 8.7
+      },
+      {
+        name: "Anthony Davis",
+        team: "Los Angeles Lakers (LAL)",
+        points: 27.8,
+        rebounds: 15.6,
+        assists: 4
+      },
+      {
+        name: "LeBron James",
+        team: "Los Angeles Lakers (LAL)",
+        points: 27.8,
+        rebounds: 6.8,
+        assists: 8.8
+      },
+      {
+        name: "Anthony Edwards",
+        team: "Minnesota Timberwolves (MIN)",
+        points: 27.6,
+        rebounds: 7,
+        assists: 6.5
+      },
+      {
+        name: "Devin Booker",
+        team: "Phoenix Suns (PHX)",
+        points: 27.5,
+        rebounds: 3.3,
+        assists: 6
+      },
+      {
+        name: "Paolo Banchero",
+        team: "Orlando Magic (ORL)",
+        points: 27,
+        rebounds: 8.6,
+        assists: 4
+      },
+      {
+        name: "Kevin Durant",
+        team: "Phoenix Suns (PHX)",
+        points: 26.8,
+        rebounds: 6.5,
+        assists: 3.3
+      },
+      {
+        name: "Jayson Tatum",
+        team: "Boston Celtics (BOS)",
+        points: 25,
+        rebounds: 9.7,
+        assists: 6.3
+      },
+      {
+        name: "Khris Middleton",
+        team: "Milwaukee Bucks (MIL)",
+        points: 24.7,
+        rebounds: 9.2,
+        assists: 4.7
+      },
+      {
+        name: "Jaylen Brown",
+        team: "Boston Celtics (BOS)",
+        points: 23.9,
+        rebounds: 5.9,
+        assists: 3.3
+      },
+      {
+        name: "Bam Adebayo",
+        team: "Miami Heat (MIA)",
+        points: 22.6,
+        rebounds: 9.4,
+        assists: 3.8
+      },
+      {
+        name: "Kyrie Irving",
+        team: "Dallas Mavericks (DAL)",
+        points: 22.1,
+        rebounds: 3.7,
+        assists: 5.1
+      },
+      {
+        name: "Pascal Siakam",
+        team: "Indiana Pacers (IND)",
+        points: 21.6,
+        rebounds: 7.5,
+        assists: 3.8
+      },
+      {
+        name: "James Harden",
+        team: "Los Angeles Clippers (LAC)",
+        points: 21.2,
+        rebounds: 4.5,
+        assists: 8
+      },
+      {
+        name: "Jamal Murray",
+        team: "Denver Nuggets (DEN)",
+        points: 20.6,
+        rebounds: 4.3,
+        assists: 5.6
+      },
+      {
+        name: "Paul George",
+        team: "Los Angeles Clippers (LAC)",
+        points: 19.5,
+        rebounds: 6.8,
+        assists: 4.8
+      },
+      {
+        name: "Karl-Anthony Towns",
+        team: "Minnesota Timberwolves (MIN)",
+        points: 19.1,
+        rebounds: 9,
+        assists: 2.6
+      },
+      {
+        name: "Franz Wagner",
+        team: "Orlando Magic (ORL)",
+        points: 18.9,
+        rebounds: 6.9,
+        assists: 4.4
+      },
+      {
+        name: "Jalen Williams",
+        team: "Oklahoma City Thunder (OKC)",
+        points: 18.7,
+        rebounds: 6.8,
+        assists: 5.4
+      },
+      {
+        name: "Tyrese Haliburton",
+        team: "Indiana Pacers (IND)",
+        points: 18.7,
+        rebounds: 4.8,
+        assists: 8.2
+      },
+      {
+        name: "Donte DiVincenzo",
+        team: "New York Knicks (NYK)",
+        points: 17.8,
+        rebounds: 4,
+        assists: 2.6
+      },
+      {
+        name: "CJ McCollum",
+        team: "New Orleans Pelicans (NOP)",
+        points: 17.8,
+        rebounds: 4.8,
+        assists: 4.8
+      },
+      {
+        name: "Brook Lopez",
+        team: "Milwaukee Bucks (MIL)",
+        points: 17.7,
+        rebounds: 4.3,
+        assists: 1.8
+      },
+      {
+        name: "Myles Turner",
+        team: "Indiana Pacers (IND)",
+        points: 17,
+        rebounds: 6.6,
+        assists: 2.1
+      },
+      {
+        name: "Austin Reaves",
+        team: "Los Angeles Lakers (LAL)",
+        points: 16.8,
+        rebounds: 3.8,
+        assists: 3.6
+      },
+      {
+        name: "Tyler Herro",
+        team: "Miami Heat (MIA)",
+        points: 16.8,
+        rebounds: 3.6,
+        assists: 5.4
+      },
+      {
+        name: "Derrick White",
+        team: "Boston Celtics (BOS)",
+        points: 16.7,
+        rebounds: 4.3,
+        assists: 4.1
+      },
+      {
+        name: "Bobby Portis",
+        team: "Milwaukee Bucks (MIL)",
+        points: 16.5,
+        rebounds: 11.3,
+        assists: 1
+      },
+      {
+        name: "Bradley Beal",
+        team: "Phoenix Suns (PHX)",
+        points: 16.5,
+        rebounds: 2.8,
+        assists: 4.5
+      },
+      {
+        name: "Ivica Zubac",
+        team: "Los Angeles Clippers (LAC)",
+        points: 16.2,
+        rebounds: 9.3,
+        assists: 1
+      },
+      {
+        name: "Evan Mobley",
+        team: "Cleveland Cavaliers (CAVS)",
+        points: 16,
+        rebounds: 9.3,
+        assists: 2.3
+      },
+      {
+        name: "Michael Porter Jr.",
+        team: "Denver Nuggets (DEN)",
+        points: 15.8,
+        rebounds: 6.8,
+        assists: 1.1
+      },
+      {
+        name: "Darius Garland",
+        team: "Cleveland Cavaliers (CAVS)",
+        points: 15.7,
+        rebounds: 3.6,
+        assists: 5.8
+      },
+      {
+        name: "Chet Holmgren",
+        team: "Oklahoma City Thunder (OKC)",
+        points: 15.6,
+        rebounds: 7.2,
+        assists: 2.1
+      },
+      {
+        name: "Andrew Nembhard",
+        team: "Indiana Pacers (IND)",
+        points: 14.9,
+        rebounds: 3.3,
+        assists: 5.5
+      },
+      {
+        name: "Jalen Suggs",
+        team: "Orlando Magic (ORL)",
+        points: 14.7,
+        rebounds: 5.1,
+        assists: 3.3
+      },
+      {
+        name: "Josh Hart",
+        team: "New York Knicks (NYK)",
+        points: 14.5,
+        rebounds: 11.5,
+        assists: 4.5
+      },
+      {
+        name: "Jonas Valančiūnas",
+        team: "New Orleans Pelicans (NOP)",
+        points: 14.5,
+        rebounds: 11,
+        assists: 1.3
+      },
+      {
+        name: "Aaron Gordon",
+        team: "Denver Nuggets (DEN)",
+        points: 14.3,
+        rebounds: 7.3,
+        assists: 4.4
+      },
+      {
+        name: "Brandon Ingram",
+        team: "New Orleans Pelicans (NOP)",
+        points: 14.3,
+        rebounds: 4.5,
+        assists: 3.3
+      },
+      {
+        name: "D'Angelo Russell",
+        team: "Los Angeles Lakers (LAL)",
+        points: 14.2,
+        rebounds: 2.8,
+        assists: 4.2
+      },
+      {
+        name: "Kelly Oubre Jr.",
+        team: "Philadelphia 76ers (PHI)",
+        points: 13.2,
+        rebounds: 4,
+        assists: 1.7
+      },
+      {
+        name: "Jrue Holiday",
+        team: "Boston Celtics (BOS)",
+        points: 13.2,
+        rebounds: 6.1,
+        assists: 4.4
+      }
+    ];
+
+    const playerRows = document.getElementById("player-rows");
+    const searchInput = document.getElementById("search");
+    const teamFilter = document.getElementById("team-filter");
+    const darkModeToggle = document.getElementById("dark-mode-toggle");
+    const headers = document.querySelectorAll("th");
+
+    let currentData = [...data];
+    let sortDirection = {};
+
+    function renderTable(players) {
+      playerRows.innerHTML = "";
+
+      players.forEach((player) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td>${player.name}</td>
+          <td>${player.team}</td>
+          <td>${player.points}</td>
+          <td>${player.rebounds}</td>
+          <td>${player.assists}</td>
+        `;
+
+        playerRows.appendChild(row);
+      });
+    }
+
+    function populateTeams() {
+      const teams = [...new Set(data.map(player => player.team))].sort();
+
+      teams.forEach((team) => {
+        const option = document.createElement("option");
+        option.value = team;
+        option.textContent = team;
+        teamFilter.appendChild(option);
+      });
+    }
+
+    function filterPlayers() {
+      const searchValue = searchInput.value.toLowerCase().trim();
+      const selectedTeam = teamFilter.value;
+
+      currentData = data.filter((player) => {
+        const matchesSearch = player.name.toLowerCase().includes(searchValue);
+        const matchesTeam = selectedTeam === "all" || player.team === selectedTeam;
+        return matchesSearch && matchesTeam;
+      });
+
+      renderTable(currentData);
+    }
+
+    searchInput.addEventListener("input", filterPlayers);
+    teamFilter.addEventListener("change", filterPlayers);
+
+    darkModeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+    });
+
+    headers.forEach((header) => {
+      header.addEventListener("click", () => {
+        const key = header.dataset.key;
+
+        sortDirection[key] = !sortDirection[key];
+
+        currentData.sort((a, b) => {
+          if (typeof a[key] === "string") {
+            return sortDirection[key]
+              ? a[key].localeCompare(b[key])
+              : b[key].localeCompare(a[key]);
+          } else {
+            return sortDirection[key]
+              ? a[key] - b[key]
+              : b[key] - a[key];
+          }
+        });
+
+        renderTable(currentData);
+      });
+    });
+
+    playerRows.addEventListener("mouseover", (event) => {
+      const row = event.target.closest("tr");
+      if (row) {
+        row.classList.add("highlight-row");
+      }
+    });
+
+    playerRows.addEventListener("mouseout", (event) => {
+      const row = event.target.closest("tr");
+      if (row) {
+        row.classList.remove("highlight-row");
+      }
+    });
+
+    populateTeams();
+    renderTable(data);
+  </script>
+
+</body>
+</html>

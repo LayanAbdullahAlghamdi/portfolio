@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App 1 - Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="name-box">
+      <h1>Layan Abdullah Alghamdi</h1>
+      <span>Information Technology Student</span>
+    </div>
+    <div class="nav-buttons">
+      <a href="index.html">CV</a>
+      <a href="schedule.html">Class Schedule</a>
+      <a href="contact.html">Contact</a>
+      <a href="labs.html">Labs</a>
+      <a href="myworks.html">My Works</a>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <img src="WhatsApp Image 2026-04-25 at 7.56.46 PM.jpeg" alt="Profile Image" class="profile-img">
+      <div class="contact-section">
+        <h3>About This App</h3>
+        <hr>
+        <p>A simple Task Manager built with HTML, CSS, and JavaScript. Tasks are saved using <strong>localStorage</strong> so they remain after refreshing.</p>
+        <br>
+        <div class="sidebar-links">
+          <p><a href="myworks.html">← My Works</a></p>
+          <p><a href="app2.html">View App 2</a></p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="card-section">
+        <h2>Task Manager</h2>
+
+        <div class="todo-input-area">
+          <input type="text" id="taskInput" placeholder="Add a new task...">
+          <button id="addTaskBtn" class="send-btn">Add</button>
+        </div>
+
+        <ul id="taskList" class="task-list"></ul>
+
+        <div class="task-footer">
+          <p id="taskCounter">0 tasks total</p>
+          <button id="clearCompletedBtn" class="clear-btn">Clear Completed</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    © 2026 Layan Abdullah Alghamdi
+  </footer>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+    const taskList = document.getElementById("taskList");
+    const taskCounter = document.getElementById("taskCounter");
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+
+    let tasks = JSON.parse(localStorage.getItem("layan_tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("layan_tasks", JSON.stringify(tasks));
+    }
+
+    function updateCounter() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      taskCounter.textContent = total === 0
+        ? "0 tasks total"
+        : `${completed} of ${total} completed`;
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      if (tasks.length === 0) {
+        taskList.innerHTML = `<li class="empty-message">No tasks added yet. Add one above!</li>`;
+        updateCounter();
+        return;
+      }
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        const leftSide = document.createElement("div");
+        leftSide.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(index));
+
+        const taskText = document.createElement("span");
+        taskText.textContent = task.text;
+        if (task.completed) taskText.classList.add("completed");
+
+        leftSide.appendChild(checkbox);
+        leftSide.appendChild(taskText);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "✕";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.addEventListener("click", () => deleteTask(index));
+
+        li.appendChild(leftSide);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+      updateCounter();
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      tasks.push({ text, completed: false });
+      saveTasks();
+      renderTasks();
+      taskInput.value = "";
+      taskInput.focus();
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function clearCompleted() {
+      tasks = tasks.filter(t => !t.completed);
+      saveTasks();
+      renderTasks();
+    }
+
+    addTaskBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+    clearCompletedBtn.addEventListener("click", clearCompleted);
+    renderTasks();
+  </script>
+
+</body>
+</html> 

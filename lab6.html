@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 6 - Like, Dislike, and Comments</title>
+
+  <style>
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: #f5f5f5;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .lab6-page {
+      min-height: 100vh;
+      padding: 20px 0 40px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 72px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    h2 {
+      font-size: 48px;
+      margin: 40px 0 30px;
+      font-weight: bold;
+    }
+
+    .vote-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 50px;
+      flex-wrap: wrap;
+    }
+
+    .vote-btn {
+      width: 370px;
+      height: 130px;
+      font-size: 70px;
+      border: 2px solid #b9b9c9;
+      border-radius: 12px;
+      background-color: #eeeff2;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .vote-btn:hover {
+      transform: scale(1.03);
+      background-color: #e4e4eb;
+    }
+
+    .comment-box {
+      display: flex;
+      justify-content: center;
+    }
+
+    #commentInput {
+      width: 75%;
+      max-width: 1200px;
+      height: 220px;
+      font-size: 28px;
+      padding: 20px;
+      border: 2px solid #d5d5d5;
+      border-radius: 12px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
+    .actions {
+      margin-top: 35px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      width: 180px;
+      height: 90px;
+      font-size: 28px;
+      background-color: #666;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+
+    #message {
+      margin-top: 25px;
+      font-size: 22px;
+      color: #333;
+      min-height: 30px;
+    }
+
+    #commentsSection {
+      width: 75%;
+      max-width: 1200px;
+      margin: 30px auto 50px;
+      text-align: left;
+    }
+
+    #commentsSection h3 {
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+
+    .comment-item {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      font-size: 22px;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 48px;
+      }
+
+      h2 {
+        font-size: 34px;
+      }
+
+      .vote-btn {
+        width: 280px;
+        height: 100px;
+        font-size: 50px;
+      }
+
+      #commentInput {
+        width: 90%;
+        font-size: 22px;
+      }
+
+      .action-btn {
+        width: 150px;
+        height: 70px;
+        font-size: 24px;
+      }
+
+      #commentsSection {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lab6-page">
+    <div class="container">
+      <h1>Lab 6</h1>
+      <h2>Like or Dislike</h2>
+
+      <div class="vote-container">
+        <button id="likeBtn" class="vote-btn">
+          👍 <span id="likeCount">0</span>
+        </button>
+
+        <button id="dislikeBtn" class="vote-btn">
+          👎 <span id="dislikeCount">0</span>
+        </button>
+      </div>
+
+      <h2>Comments</h2>
+
+      <div class="comment-box">
+        <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="submitCommentBtn" class="action-btn">Submit</button>
+        <button id="resetBtn" class="action-btn">Clear</button>
+      </div>
+
+      <div id="message"></div>
+
+      <div id="commentsSection">
+        <h3>Submitted Comment</h3>
+        <div id="commentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let likes = 0;
+    let dislikes = 0;
+    let comments = [];
+
+    const likeBtn = document.getElementById("likeBtn");
+    const dislikeBtn = document.getElementById("dislikeBtn");
+    const likeCount = document.getElementById("likeCount");
+    const dislikeCount = document.getElementById("dislikeCount");
+    const commentInput = document.getElementById("commentInput");
+    const submitCommentBtn = document.getElementById("submitCommentBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const commentsList = document.getElementById("commentsList");
+    const message = document.getElementById("message");
+
+    function setCookie(name, value, days = 7) {
+      const date = new Date();
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+      const expires = "expires=" + date.toUTCString();
+      document.cookie = `${name}=${encodeURIComponent(value)};${expires};path=/`;
+    }
+
+    function getCookie(name) {
+      const cookieName = name + "=";
+      const cookies = document.cookie.split(";");
+
+      for (let i = 0; i < cookies.length; i++) {
+        let c = cookies[i].trim();
+        if (c.indexOf(cookieName) === 0) {
+          return decodeURIComponent(c.substring(cookieName.length));
+        }
+      }
+
+      return "";
+    }
+
+    function deleteCookie(name) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+    }
+
+    function updateUI() {
+      likeCount.textContent = likes;
+      dislikeCount.textContent = dislikes;
+
+      commentsList.innerHTML = "";
+
+      if (comments.length === 0) {
+        commentsList.innerHTML = `<div class="comment-item">No comments yet.</div>`;
+      } else {
+        comments.forEach((comment) => {
+          const div = document.createElement("div");
+          div.className = "comment-item";
+          div.textContent = comment;
+          commentsList.appendChild(div);
+        });
+      }
+    }
+
+    function loadState() {
+      const savedLikes = getCookie("likes");
+      const savedDislikes = getCookie("dislikes");
+      const savedComments = getCookie("comments");
+
+      likes = savedLikes ? parseInt(savedLikes) : 0;
+      dislikes = savedDislikes ? parseInt(savedDislikes) : 0;
+      comments = savedComments ? JSON.parse(savedComments) : [];
+
+      updateUI();
+    }
+
+    likeBtn.addEventListener("click", function () {
+      const voted = getCookie("voted");
+
+      if (voted) {
+        message.textContent = "You have already voted.";
+        return;
+      }
+
+      likes++;
+      setCookie("likes", likes);
+      setCookie("voted", "like");
+      message.textContent = "Your like has been submitted.";
+      updateUI();
+    });
+
+    dislikeBtn.addEventListener("click", function () {
+      const voted = getCookie("voted");
+
+      if (voted) {
+        message.textContent = "You have already voted.";
+        return;
+      }
+
+      dislikes++;
+      setCookie("dislikes", dislikes);
+      setCookie("voted", "dislike");
+      message.textContent = "Your dislike has been submitted.";
+      updateUI();
+    });
+
+    submitCommentBtn.addEventListener("click", function () {
+      const commentText = commentInput.value.trim();
+      const commented = getCookie("commented");
+
+      if (commented) {
+        message.textContent = "You have already submitted a comment.";
+        return;
+      }
+
+      if (commentText === "") {
+        message.textContent = "Please write a comment first.";
+        return;
+      }
+
+      comments.push(commentText);
+      setCookie("comments", JSON.stringify(comments));
+      setCookie("commented", "true");
+
+      commentInput.value = "";
+      message.textContent = "Your comment has been submitted.";
+      updateUI();
+    });
+
+    resetBtn.addEventListener("click", function () {
+      deleteCookie("likes");
+      deleteCookie("dislikes");
+      deleteCookie("comments");
+      deleteCookie("voted");
+      deleteCookie("commented");
+
+      likes = 0;
+      dislikes = 0;
+      comments = [];
+
+      commentInput.value = "";
+      message.textContent = "All data has been cleared. You can vote and comment again.";
+      updateUI();
+    });
+
+    loadState();
+  </script>
+
+</body>
+</html>
